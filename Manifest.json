@@ -1,0 +1,11 @@
+
+{
+  "name": "Meine Finanz-App",
+  "short_name": "Finanzen",
+  "description": "Deine persönliche Finanzübersicht zur Verwaltung und Auswertung deiner Finanzen.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1b2735"
+}
