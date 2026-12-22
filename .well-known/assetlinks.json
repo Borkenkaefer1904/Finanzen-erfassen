@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.borkenkaefer1904.twa",
+        "sha256_cert_fingerprints": ["04:38:E1:A9:B4:CF:B5:FD:76:89:FD:74:CC:AF:66:84:F0:C1:7C:9B:67:17:84:7E:54:79:BE:37:21:84:D2:11"]
+      }
+    }]
