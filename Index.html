@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101923">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Trading Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#0d151e;--panel:#172330;--panel2:#202f3e;--text:#eef4f8;--muted:#9aabba;--green:#42d39a;--red:#ff727c;--line:#2a3a49;--accent:#8cbcff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 16px;background:linear-gradient(135deg,#142535,#101923);border-bottom:1px solid var(--line)}
+.wrap{max-width:760px;margin:auto} .brand{font-size:12px;letter-spacing:1.5px;color:var(--accent);font-weight:750}.head{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:25px;margin:5px 0 0}.pill{border:1px solid #31516b;border-radius:20px;padding:5px 10px;color:#b9d8f2;font-size:11px}
+main{padding:16px;max-width:760px;margin:auto}.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card,.section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px}.card small,.muted{color:var(--muted)}.card strong{display:block;font-size:22px;margin-top:7px;letter-spacing:-.5px}.positive{color:var(--green)}.negative{color:var(--red)}
+.section{margin-top:14px}.section h2{font-size:16px;margin:0 0 13px}.tabs{display:flex;gap:8px;margin:17px 0 12px}.tab{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--muted);font-weight:650}.tab.active{background:#24415a;color:white;border-color:#41698a}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}input,select{width:100%;background:#0e1923;border:1px solid #344858;color:var(--text);border-radius:10px;padding:12px;font:inherit;min-width:0}input:focus,select:focus{outline:2px solid #5486b0;border-color:transparent}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{width:100%;border:0;border-radius:11px;padding:13px;font-weight:750;font-size:15px;background:var(--green);color:#082117;margin-top:15px}.hint{font-size:12px;color:var(--muted);line-height:1.45;margin-top:10px}.day-group{border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:12px 0;overflow:hidden}.day-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.day-heading b{display:block}.day-heading small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.day-balance{text-align:right;font-weight:800;white-space:nowrap}.trade{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.day-group .trade{border-top:0;border-bottom:1px solid var(--line)}.day-group .trade:last-child{border-bottom:0}.trade:first-of-type{border-top:0}.trade b{display:block}.trade small{color:var(--muted)}.trade .right{text-align:right;white-space:nowrap}.chart-wrap{width:100%;overflow:hidden}.chart-wrap svg{display:block;width:100%;height:auto;min-height:190px}.chart-legend{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:8px}.empty{color:var(--muted);font-size:13px;padding:8px 0}.footer{color:#718394;font-size:11px;text-align:center;padding:20px 10px}
+@media(min-width:600px){.summary{grid-template-columns:repeat(4,1fr)}main{padding-top:22px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="head"><div><div class="brand">PERSÖNLICHES FINANZTOOL</div><h1>Trading Tracker</h1></div><span class="pill">PROTOTYP 0.4</span></div></div></header>
+<main>
+ <div class="summary">
+  <div class="card"><small>Realisierter Gewinn/Verlust</small><strong id="realized">0,00 €</strong></div>
+  <div class="card"><small>Erfasste Gebühren</small><strong id="fees">0,00 €</strong></div>
+  <div class="card"><small>Offene Stücke</small><strong id="units">0</strong></div>
+  <div class="card"><small>Gebuchte Trades</small><strong id="count">0</strong></div>
+  <div class="card"><small>Gewinn nach geschätzten Steuern</small><strong id="netAfterTax">0,00 €</strong></div>
+ </div>
+ <div class="tabs"><button class="tab active" id="tabAdd" type="button">Trade erfassen</button><button class="tab" id="tabHistory" type="button">Historie</button></div>
+ <section class="section" id="addPanel">
+  <h2>Neue Buchung</h2>
+  <form id="tradeForm">
+   <div class="grid"><div><label for="side">Transaktion</label><select id="side"><option value="buy">Kauf</option><option value="sell">Verkauf</option></select></div><div><label for="date">Datum</label><input id="date" type="date" required></div></div>
+   <label for="ticker">Wertpapier / Ticker</label><input id="ticker" placeholder="z. B. AAPL oder VWCE" required maxlength="20" autocapitalize="characters">
+   <label for="name">Name (optional)</label><input id="name" placeholder="z. B. Apple Inc.">
+   <div class="grid"><div><label for="qty">Stückzahl</label><input id="qty" type="number" min="0.000001" step="any" inputmode="decimal" placeholder="10" required></div><div><label for="price">Kurs je Stück (€)</label><input id="price" type="number" min="0.000001" step="any" inputmode="decimal" placeholder="150,00" required></div></div>
+   <label for="fee">Gebühren gesamt (€)</label><input id="fee" type="number" min="0" step="0.01" inputmode="decimal" value="1.00" required>
+   <button class="btn" type="submit">Buchung speichern</button>
+   <p class="hint">Bitte Kauf- und Verkaufskurse in Euro eintragen. Gebühren werden separat erfasst. Verkäufe werden im Prototyp nach FIFO (zuerst gekaufte Stücke zuerst) zugeordnet.</p>
+  </form>
+ </section>
+ <section class="section" id="historyPanel" hidden><h2>Gewinn-/Verlustentwicklung</h2><p class="hint" style="margin-top:-5px">Kumuliertes realisiertes Ergebnis nach Gebühren und geschätzten Steuern. Offene Positionen sind nicht enthalten.</p><div class="chart-wrap" id="profitChart"><div class="empty">Noch keine abgeschlossenen Verkäufe vorhanden.</div></div><div class="chart-legend"><span>— Gewinn nach Steuern</span><span id="chartCurrent">Aktuell: 0,00 €</span></div><h2 style="margin-top:22px">Letzte Buchungen</h2><div id="history"></div><button class="btn" id="export" type="button">Buchungen als CSV exportieren</button>
+ <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px">
+  <h2>Datensicherung</h2>
+  <p class="hint">Erstelle eine vollständige Sicherungsdatei mit deinen Buchungen und dem eingestellten Sparer-Pauschbetrag. Diese Datei kannst du später auf einem anderen Gerät wieder importieren.</p>
+  <button class="btn" id="exportBackup" type="button">Sicherung exportieren (JSON)</button>
+  <label for="importBackup">Sicherungsdatei wiederherstellen</label>
+  <input id="importBackup" type="file" accept=".json,application/json">
+  <p class="hint">Beim Import werden die aktuell gespeicherten Buchungen und Einstellungen durch den Inhalt der Sicherungsdatei ersetzt.</p>
+ </div>
+ </section>
+ <section class="section"><h2>Steuer-Schätzung (Deutschland)</h2>
+  <div class="grid">
+   <div><label>Kapitalertragsteuer</label><input value="25 %" disabled></div>
+   <div><label>Solidaritätszuschlag auf KapESt</label><input value="5,5 %" disabled></div>
+  </div>
+  <label for="allowance">Noch verfügbarer Sparer-Pauschbetrag (€)</label><input id="allowance" type="number" min="0" step="1" inputmode="decimal" value="1000">
+  <div class="grid">
+   <div class="card"><small>Geschätzte KapESt</small><strong id="tax">0,00 €</strong></div>
+   <div class="card"><small>Geschätzter SolZ</small><strong id="soli">0,00 €</strong></div>
+  </div>
+  <div class="card" style="margin-top:10px"><small>Geschätzte Steuer gesamt</small><strong id="taxTotal">0,00 €</strong><small id="taxableNote">Steuerpflichtige Bemessungsgrundlage: 0,00 €</small></div>
+  <p class="hint">Vereinfachte Schätzung: 25 % KapESt; SolZ = 5,5 % der KapESt. Der eingetragene Rest-Pauschbetrag wird vorläufig vom positiven realisierten Ergebnis abgezogen. Kirchensteuer und ETF-Teilfreistellungen sind noch nicht berücksichtigt. Die tatsächliche Steuer kann wegen Verlustverrechnung, Fondsart, Vorabpauschale und Broker-Abrechnung abweichen.</p>
+ </section>
+ <div class="footer">Prototyp 0.4 · Offlinefähig · Daten werden lokal auf diesem Gerät gespeichert.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let trades=JSON.parse(localStorage.getItem('tt_trades_v1')||'[]');
+$('date').value=new Date().toISOString().slice(0,10);
+function eur(n){return (n||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'});}
+function calc(){
+ let fees=trades.reduce((s,t)=>s+t.fee,0), realized=0, open=0;
+ const lots={}, perTrade={};
+ [...trades].sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created).forEach(t=>{
+  const key=t.ticker.toUpperCase(); lots[key]??=[];
+  if(t.side==='buy'){lots[key].push({qty:t.qty,unit:t.price,feePer:t.fee/t.qty});}
+  else{
+   let remaining=t.qty, sellFeePer=t.fee/t.qty, tradeGain=0;
+   while(remaining>1e-8 && lots[key].length){
+    const lot=lots[key][0], used=Math.min(remaining,lot.qty);
+    tradeGain+=used*(t.price-lot.unit)-used*(lot.feePer+sellFeePer);
+    remaining-=used;lot.qty-=used;if(lot.qty<1e-8)lots[key].shift();
+   }
+   if(remaining>1e-8)tradeGain-=remaining*(t.price+sellFeePer);
+   perTrade[t.created]=tradeGain;realized+=tradeGain;
+  }
+ });
+ Object.values(lots).forEach(arr=>arr.forEach(l=>open+=l.qty));
+ $('realized').textContent=eur(realized);$('realized').className=realized<0?'negative':'positive';
+ $('fees').textContent=eur(fees);$('units').textContent=open.toLocaleString('de-DE',{maximumFractionDigits:4});$('count').textContent=trades.length;
+ const allowance=Math.max(0,Number($('allowance')?.value||0));
+ const taxable=Math.max(0,realized-allowance), tax=taxable*0.25, soli=tax*0.055, totalTax=tax+soli;
+ if($('tax')){
+  $('tax').textContent=eur(tax);$('soli').textContent=eur(soli);$('taxTotal').textContent=eur(totalTax);
+  $('taxableNote').textContent='Steuerpflichtige Bemessungsgrundlage: '+eur(taxable);
+  $('netAfterTax').textContent=eur(realized-totalTax);
+  $('netAfterTax').className=realized-totalTax<0?'negative':'positive';
+ }
+ const positiveTotal=Object.values(perTrade).reduce((s,v)=>s+Math.max(0,v),0);
+ const taxableRatio=positiveTotal>0?taxable/positiveTotal:0;
+ const perTradeTax={};
+ Object.entries(perTrade).forEach(([id,gain])=>{
+  const base=gain>0?gain*taxableRatio:0;
+  perTradeTax[id]={total:base*0.25*1.055};
+ });
+ renderHistory(perTrade,perTradeTax);
+ renderProfitChart(perTrade,perTradeTax);
+}
+function renderHistory(perTrade={},perTradeTax={}){
+ const host=$('history');host.innerHTML='';
+ if(!trades.length){host.innerHTML='<div class="empty">Noch keine Buchungen vorhanden.</div>';return;}
+ const days={};
+ trades.forEach(t=>{
+  days[t.date]??={trades:[],balance:0,fees:0,sales:0};
+  const day=days[t.date];day.trades.push(t);day.fees+=t.fee;
+  if(t.side==='sell' && perTrade[t.created]!==undefined){day.balance+=perTrade[t.created]-(perTradeTax[t.created]?.total||0);day.sales++;}
+ });
+ Object.keys(days).sort((a,b)=>b.localeCompare(a)).forEach(date=>{
+  const day=days[date], group=document.createElement('section');group.className='day-group';
+  const heading=document.createElement('div');heading.className='day-heading';
+  const title=document.createElement('div'),dateText=document.createElement('b');
+  dateText.textContent=new Date(date+'T12:00:00').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  const meta=document.createElement('small');meta.textContent=day.trades.length+' Buchung'+(day.trades.length===1?'':'en')+' · Gebühren '+eur(day.fees);
+  title.append(dateText,meta);
+  const balance=document.createElement('div');balance.className='day-balance';
+  balance.style.color=day.sales?(day.balance<0?'var(--red)':'var(--green)'):'var(--muted)';
+  balance.textContent=day.sales?eur(day.balance):'—';
+  const balanceCaption=document.createElement('small');balanceCaption.style.display='block';balanceCaption.style.fontWeight='400';balanceCaption.style.fontSize='10px';balanceCaption.textContent=day.sales?'Tagessaldo nach Steuern':'Kein realisierter Saldo';
+  balance.append(balanceCaption);heading.append(title,balance);group.append(heading);
+  day.trades.sort((a,b)=>b.created-a.created).forEach(t=>{
+   const div=document.createElement('div');div.className='trade';
+   const left=document.createElement('div'),right=document.createElement('div');right.className='right';
+   const b=document.createElement('b');b.textContent=(t.side==='buy'?'Kauf · ':'Verkauf · ')+t.ticker;
+   const sm=document.createElement('small');sm.textContent=t.qty.toLocaleString('de-DE')+' Stk. × '+eur(t.price);
+   left.append(b,sm);const amount=document.createElement('b');amount.textContent=eur(t.qty*t.price);const fee=document.createElement('small');fee.textContent='Gebühr '+eur(t.fee);right.append(amount,fee);
+   if(t.side==='sell' && perTrade[t.created]!==undefined){
+    const result=document.createElement('small');result.style.display='block';result.style.marginTop='5px';result.style.color=perTrade[t.created]<0?'var(--red)':'var(--green)';result.textContent='Ergebnis nach Gebühren: '+eur(perTrade[t.created]);
+    const taxAmount=perTradeTax[t.created]?.total||0;
+    const tax=document.createElement('small');tax.style.display='block';tax.textContent='Steuerschätzung inkl. SolZ: '+eur(taxAmount);
+    const net=document.createElement('small');net.style.display='block';net.style.fontWeight='700';net.style.color=(perTrade[t.created]-taxAmount)<0?'var(--red)':'var(--green)';net.textContent='Gewinn nach Steuern: '+eur(perTrade[t.created]-taxAmount);
+    left.append(result,tax,net);
+   }
+   div.append(left,right);group.append(div);
+  });
+  host.append(group);
+ });
+}
+function renderProfitChart(perTrade={},perTradeTax={}){
+ const host=$('profitChart');
+ const daily={};
+ trades.filter(t=>t.side==='sell' && perTrade[t.created]!==undefined)
+  .forEach(t=>{daily[t.date]=(daily[t.date]||0)+perTrade[t.created]-(perTradeTax[t.created]?.total||0);});
+ const sales=Object.keys(daily).sort();
+ $('chartCurrent').textContent='Aktuell: '+eur(sales.reduce((sum,date)=>sum+daily[date],0));
+ if(!sales.length){host.innerHTML='<div class="empty">Noch keine abgeschlossenen Verkäufe vorhanden.</div>';return;}
+ let running=0;
+ const points=sales.map(date=>{running+=daily[date];return {date,value:running};});
+ const W=640,H=230,L=58,R=16,T=18,B=36,plotW=W-L-R,plotH=H-T-B;
+ const vals=points.map(p=>p.value);
+ let min=Math.min(0,...vals),max=Math.max(0,...vals);
+ if(min===max){min-=1;max+=1;}
+ const pad=(max-min)*.12;min-=pad;max+=pad;
+ const x=i=>L+(points.length===1?plotW/2:i/(points.length-1)*plotW);
+ const y=v=>T+(max-v)/(max-min)*plotH;
+ const path=points.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.value).toFixed(1)).join(' ');
+ const zero=y(0);
+ const fmt=v=>v.toLocaleString('de-DE',{maximumFractionDigits:0});
+ const labels=[min,(min+max)/2,max];
+ const grid=labels.map(v=>`<g><line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}" stroke="${v===0?'#718394':'#2a3a49'}" stroke-dasharray="${v===0?'4 3':'2 4'}"/><text x="${L-8}" y="${y(v)+4}" fill="#9aabba" font-size="11" text-anchor="end">${fmt(v)} €</text></g>`).join('');
+ const dots=points.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.value)}" r="4" fill="${p.value<0?'#ff727c':'#42d39a'}"><title>${p.date}: ${eur(p.value)}</title></circle>`).join('');
+ const first=points[0],last=points[points.length-1];
+ const dateLabels=points.length===1?`<text x="${x(0)}" y="${H-10}" fill="#9aabba" font-size="11" text-anchor="middle">${first.date}</text>`:`<text x="${L}" y="${H-10}" fill="#9aabba" font-size="11">${first.date}</text><text x="${W-R}" y="${H-10}" fill="#9aabba" font-size="11" text-anchor="end">${last.date}</text>`;
+ host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf des kumulierten Gewinns oder Verlusts nach Steuern"><title>Kumuliertes Ergebnis nach Steuern</title>${grid}<path d="${path}" fill="none" stroke="#8cbcff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}${dateLabels}</svg>`;
+}
+
+$('allowance').addEventListener('input',calc);
+$('tradeForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const t={side:$('side').value,date:$('date').value,ticker:$('ticker').value.trim().toUpperCase(),name:$('name').value.trim(),qty:Number($('qty').value),price:Number($('price').value),fee:Number($('fee').value),created:Date.now()};
+ if(!t.ticker||!t.date||!(t.qty>0)||!(t.price>0)||!(t.fee>=0))return alert('Bitte prüfe deine Eingaben.');
+ if(t.side==='sell'){
+  const available=trades.filter(x=>x.ticker===t.ticker).reduce((s,x)=>s+(x.side==='buy'?x.qty:-x.qty),0);
+  if(t.qty>available+1e-8)return alert('Verkauf nicht gespeichert: Für '+t.ticker+' sind laut bisherigen Buchungen nur '+Math.max(0,available).toLocaleString('de-DE')+' Stück vorhanden.');
+ }
+ trades.push(t);localStorage.setItem('tt_trades_v1',JSON.stringify(trades));$('tradeForm').reset();$('date').value=new Date().toISOString().slice(0,10);$('fee').value='1.00';calc();alert('Buchung gespeichert.');
+});
+function show(which){let h=which==='history';$('historyPanel').hidden=!h;$('addPanel').hidden=h;$('tabHistory').classList.toggle('active',h);$('tabAdd').classList.toggle('active',!h);}
+$('tabAdd').onclick=()=>show('add');$('tabHistory').onclick=()=>show('history');
+$('export').onclick=()=>{
+ const rows=[['Datum','Typ','Ticker','Name','Stückzahl','Kurs EUR','Gebühren EUR'],...trades.map(t=>[t.date,t.side,t.ticker,t.name,t.qty,t.price,t.fee])];
+ const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='trading-tracker-buchungen.csv';a.click();URL.revokeObjectURL(a.href);
+};
+
+function backupObject(){
+ return {format:"trading-tracker-backup",version:1,exportedAt:new Date().toISOString(),
+  allowance:Number($('allowance').value||0),trades:trades};
+}
+function downloadText(filename,text,mime){
+ const blob=new Blob([text],{type:mime});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=filename;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('exportBackup').onclick=()=>{
+ const json=JSON.stringify(backupObject(),null,2);
+ if(window.AndroidBridge && typeof window.AndroidBridge.saveBackup==='function'){
+  window.AndroidBridge.saveBackup(json);
+ }else{
+  downloadText('trading-tracker-sicherung.json',json,'application/json;charset=utf-8');
+ }
+};
+$('importBackup').addEventListener('change',async e=>{
+ const file=e.target.files && e.target.files[0]; if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(!data || data.format!=='trading-tracker-backup' || !Array.isArray(data.trades))
+   throw new Error('Das ist keine gültige Trading-Tracker-Sicherungsdatei.');
+  const valid=data.trades.every(t=>t && ['buy','sell'].includes(t.side) &&
+   typeof t.date==='string' && typeof t.ticker==='string' &&
+   Number.isFinite(Number(t.qty)) && Number(t.qty)>0 &&
+   Number.isFinite(Number(t.price)) && Number(t.price)>0 &&
+   Number.isFinite(Number(t.fee)) && Number(t.fee)>=0 &&
+   Number.isFinite(Number(t.created)));
+  if(!valid) throw new Error('Die Sicherungsdatei enthält ungültige Buchungsdaten.');
+  if(!confirm('Sollen die aktuell gespeicherten Buchungen durch '+data.trades.length+
+   ' Buchungen aus der Sicherungsdatei ersetzt werden?')){e.target.value='';return;}
+  trades=data.trades.map(t=>({...t,qty:Number(t.qty),price:Number(t.price),fee:Number(t.fee),created:Number(t.created)}));
+  localStorage.setItem('tt_trades_v1',JSON.stringify(trades));
+  if(Number.isFinite(Number(data.allowance))) $('allowance').value=Math.max(0,Number(data.allowance));
+  calc(); e.target.value='';
+  alert('Sicherung erfolgreich importiert.');
+ }catch(err){alert('Import fehlgeschlagen: '+err.message);e.target.value='';}
+});
+
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
+ navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+}
+calc();
+</script>
+</body></html>
